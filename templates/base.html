@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Academic Progress Analyzer{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <header>
+        <a href="/" class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+            </svg>
+            Academic<span>Analyzer</span>
+        </a>
+        <nav>
+            <ul>
+                <li><a href="/" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+                <li><a href="/student" class="{% if request.endpoint == 'student_portal' %}active{% endif %}">Student Portal</a></li>
+                <li><a href="/mentor" class="{% if request.endpoint == 'mentor_portal' %}active{% endif %}">Mentor Portal</a></li>
+                <li><a href="/analytics" class="{% if request.endpoint == 'analytics_portal' %}active{% endif %}">Analytics</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                    <span style="cursor: pointer;" onclick="this.parentElement.style.display='none'">&times;</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        &copy; 2026 Academic Progress Analyzer Project. Python + MySQL + Flask.
+    </footer>
+
+</body>
+</html>

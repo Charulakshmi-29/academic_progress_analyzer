@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Home | Academic Progress Analyzer{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin-top: 3rem;">
+    <h1 style="border: none; font-size: 3.5rem; margin-bottom: 0.5rem;">Track Your <span style="color: var(--accent);">Progress</span>.</h1>
+    <h2 style="color: var(--text-secondary); font-weight: 400; font-size: 1.25rem;">The ultimate DBMS powered platform connecting Students and Mentors.</h2>
+    
+    <div class="grid-3" style="margin-top: 4rem;">
+        
+        <div class="glass-panel">
+            <svg style="margin-bottom: 1rem; color: var(--accent);" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5c-2.2 0-4 1.8-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            <h3>Students</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Enroll in structured roadmaps, track your tasks, and update your completion status.</p>
+            <a href="/student" class="btn btn-primary btn-block">Enter Student Portal</a>
+        </div>
+
+        <div class="glass-panel">
+            <svg style="margin-bottom: 1rem; color: var(--warning);" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <h3>Mentors</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Design comprehensive roadmaps, break them into phases, and monitor your students.</p>
+            <a href="/mentor" class="btn btn-primary btn-block" style="background: var(--warning);">Enter Mentor Portal</a>
+        </div>
+
+        <div class="glass-panel">
+            <svg style="margin-bottom: 1rem; color: var(--success);" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <h3>Analytics Dashboard</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Real-time SQL analytics showing completion rates, popular courses, and delayed metrics.</p>
+            <a href="/analytics" class="btn btn-primary btn-block" style="background: var(--success);">View Analytics</a>
+        </div>
+
+    </div>
+</div>
+
+<!-- Database Stats Overview -->
+<div class="glass-panel" style="margin-top: 3rem;">
+    <h2 style="text-align: center; margin-bottom: 2rem;">Platform Overview</h2>
+    <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 1rem;">
+        <div class="stat-card" style="width: 200px;">
+            <div class="value">{{ stats.students }}</div>
+            <div class="label">Registered Students</div>
+        </div>
+        <div class="stat-card" style="width: 200px;">
+            <div class="value">{{ stats.mentors }}</div>
+            <div class="label">Registered Mentors</div>
+        </div>
+        <div class="stat-card" style="width: 200px;">
+            <div class="value">{{ stats.roadmaps }}</div>
+            <div class="label">Active Roadmaps</div>
+        </div>
+        <div class="stat-card" style="width: 200px;">
+            <div class="value">{{ stats.tasks }}</div>
+            <div class="label">Total Tasks</div>
+        </div>
+    </div>
+</div>
+{% endblock %}

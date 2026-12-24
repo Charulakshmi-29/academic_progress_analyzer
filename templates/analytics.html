@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics | Academic Progress Analyzer{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1>Platform Analytics</h1>
+    <p style="color: var(--text-secondary);">Real-time database analytics using complex SQL structures (JOINs,
+        Subqueries, Aggregations).</p>
+</div>
+
+<!-- TOP TWO CHARTS -->
+<div class="grid-2">
+    <!-- Chart 1: Average Completion per Roadmap -->
+    <div class="glass-panel">
+        <h2 style="font-size: 1.5rem;">Average Completion by Roadmap</h2>
+        <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="avgCompletionChart"></canvas>
+        </div>
+        <p style="margin-top: 1rem; color: var(--text-secondary); text-align: center; font-size: 0.85rem;">SQL: Nested
+            subqueries with AVG/ROUND aggregating across dynamically tracked tasks.</p>
+    </div>
+
+    <!-- Chart 2: Most Popular Roadmaps (Enrolments) -->
+    <div class="glass-panel">
+        <h2 style="font-size: 1.5rem;">Most Popular Roadmaps</h2>
+        <div style="position: relative; height: 300px; width: 100%;">
+            <canvas id="popularRoadmapsChart"></canvas>
+        </div>
+        <p style="margin-top: 1rem; color: var(--text-secondary); text-align: center; font-size: 0.85rem;">SQL: GROUP BY
+            aggregate ranking (COUNT of selections).</p>
+    </div>
+</div>
+
+<!-- STUDENTS NOT STARTED -->
+<div class="glass-panel" style="margin-top: 2rem;">
+    <h2>Action Required: Students Not Started</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Students who have enrolled but completed 0 tasks. SQL:
+        Evaluated using <code>NOT EXISTS</code> correlated subqueries.</p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Email</th>
+                    <th>Goal</th>
+                    <th>Roadmap</th>
+                    <th>Enrolled Since</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in not_started %}
+                <tr>
+                    <td style="color: #fff; font-weight: 500;">{{ s.name }} (ID: {{ s.id }})</td>
+                    <td>{{ s.email }}</td>
+                    <td><small>{{ s.goal }}</small></td>
+                    <td>{{ s.roadmap }}</td>
+                    <td><span style="color: var(--danger);">{{ s.enrolled_since }}</span></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" style="text-align:center; padding: 2rem; color: var(--success);">All students have
+                        started! Zero pending entries.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- DELAYED STUDENTS -->
+<div class="glass-panel" style="margin-top: 2rem;">
+    <h2>High Risk: Delayed Progress</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 1rem;">Students enrolled &gt; 30 days ago with &lt; 50%
+        completion. SQL: <code>DATEDIFF()</code> combined with <code>HAVING pct &lt; 50</code>.</p>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Roadmap</th>
+                    <th>Days Enrolled</th>
+                    <th>Total Tasks</th>
+                    <th>Completed</th>
+                    <th>% Done</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in delayed_students %}
+                <tr>
+                    <td style="color: #fff; font-weight: 500;">{{ d.name }} (ID: {{ d.id }})</td>
+                    <td>{{ d.roadmap }}</td>
+                    <td style="color: var(--warning); font-weight: bold;">{{ d.days }} days</td>
+                    <td>{{ d.tasks }}</td>
+                    <td>{{ d.completed }}</td>
+                    <td><strong style="color: var(--danger);">{{ d.pct }}%</strong></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center; padding: 2rem; color: var(--success);">No delayed students
+                        found. Everyone's on track!</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- CHART.JS INJECTION -->
+<script id="chart-data" data-avg='{{ avg_completion | tojson | safe }}'
+    data-pop='{{ popular_roadmaps | tojson | safe }}'>
+    </script>
+
+<script>
+    // Configuration common to all charts for dark mode aesthetics
+    Chart.defaults.color = '#c9d1d9';
+    Chart.defaults.font.family = 'Inter';
+
+    // Parse the securely passed JSON data from the backend
+    const chartNode = document.getElementById('chart-data');
+    const avgData = JSON.parse(chartNode.dataset.avg);
+    const popData = JSON.parse(chartNode.dataset.pop);
+
+    // 1. Avg Completion Chart
+    const avgCtx = document.getElementById('avgCompletionChart').getContext('2d');
+    new Chart(avgCtx, {
+        type: 'bar',
+        data: {
+            labels: avgData.map(d => d.title),
+            datasets: [{
+                label: 'Average Completion (%)',
+                data: avgData.map(d => d.avg_pct),
+                backgroundColor: 'rgba(88, 166, 255, 0.4)',
+                borderColor: 'rgba(88, 166, 255, 1)',
+                borderWidth: 1,
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.05)' } },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+
+    // 2. Popular Roadmaps Chart
+    const popCtx = document.getElementById('popularRoadmapsChart').getContext('2d');
+    new Chart(popCtx, {
+        type: 'pie',
+        data: {
+            labels: popData.map(d => d.title),
+            datasets: [{
+                data: popData.map(d => d.enrolments),
+                backgroundColor: [
+                    'rgba(88, 166, 255, 0.7)',
+                    'rgba(35, 134, 54, 0.7)',
+                    'rgba(210, 153, 34, 0.7)',
+                    'rgba(218, 54, 51, 0.7)',
+                    'rgba(139, 148, 158, 0.7)'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right' }
+            }
+        }
+    });
+</script>
+{% endblock %}
